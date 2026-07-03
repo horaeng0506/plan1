@@ -35,7 +35,7 @@ export async function listCategoriesCore(userId: string): Promise<Category[]> {
   if (rows.length === 0) {
     await db
       .insert(plan1Categories)
-      .values({id: `cat-${randomUUID()}`, userId, name: 'default', color: '#6b7280'})
+      .values({id: `cat-${randomUUID()}`, userId, name: '기본', color: '#5AC8FA'})
       // 부분 unique index 정합: targetWhere 로 predicate 일치 (없으면 ON CONFLICT 매칭 실패).
       .onConflictDoNothing({
         target: [plan1Categories.userId, plan1Categories.name],

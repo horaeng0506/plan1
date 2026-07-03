@@ -46,8 +46,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   zoomPxPerHour: 90
 };
 
-// Stage 5 i18n: name='default' 영어 base. 표시 시 useCategoryDisplay() 가 name 매칭으로
-// t('category.defaultName') locale 매핑.
+// Stage 5 i18n: 시드 기본 카테고리 name='기본'(레거시 'default'). 표시 시 useCategoryDisplay()
+// 가 name 매칭으로 t('category.defaultName') locale 매핑. (대장 2026-07-03 rename)
 //
 // Track 1 fix (2026-04-29 · logic-critic 채택): DEFAULT_CATEGORY_ID + 가짜 id fallback
 // 모두 제거. listCategories 가 user별 unique id (`cat-${randomUUID()}`) 로 시드 → 클라이언트
