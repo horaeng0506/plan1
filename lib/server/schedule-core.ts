@@ -274,7 +274,7 @@ export async function updateScheduleCore(
 
   // 완료(done) 일정 편집 — 타임라인 표시는 actualDurationMin(실제 소요) 기준이라, duration 변경을
   // actualDurationMin 에 반영해야 편집이 화면에 보인다(durationMin=계획값은 회고 planned-vs-actual 보존).
-  // done 은 cascade active 에서 제외되므로 뒤 일정 shift 없음(overlap/insert-between 정책과 일관).
+  // 과거 완료 유지 편집은 뒤 일정 shift 없음(회고 기록). 단 재활성(newEnd>now)은 다시 plan 에 들어오므로 cascade.
   if (target.status === 'done') {
     const nowMs = Date.now();
     const newStartAt = input.startAt ?? target.startAt;
@@ -307,8 +307,11 @@ export async function updateScheduleCore(
           }
         : s
     );
-    await writeSchedules(userId, state.schedules, patched, guards);
-    return patched;
+    // 재활성(완료→다시 진행/예정)이면 뒤 chained 일정을 밀어냄(대장 2026-07-03 "그 다음 할일은 뒤로 미뤄줘").
+    // 과거 완료 유지(reactivate=false)면 종전대로 shift 없음(회고 기록 보존).
+    const finalState = reactivate ? cascade(patched, input.id, newStartAt, newDuration) : patched;
+    await writeSchedules(userId, state.schedules, finalState, guards);
+    return finalState;
   }
 
   // 메타 patch 를 cascade 전에 적용 (chainedToPrev 변경이 cascade 에 즉시 반영 · web 정합).
