@@ -31,7 +31,13 @@ function rowToDomain(row: CategoryRow): Category {
 
 export async function listCategoriesCore(userId: string): Promise<Category[]> {
   // SELECT-then-INSERT seed (web 정합 · neon-http read-after-write race 회피).
-  let rows = await db.select().from(plan1Categories).where(eq(plan1Categories.userId, userId));
+  // ORDER BY created_at: 결정적 순서 보장 → 클라 신규 일정 기본 선택이 최고참('기본' 시드)로 고정.
+  // (미지정 시 Postgres 물리 순서 = UPDATE 로 rewrite 된 행이 뒤로 밀려 순서 흔들림. 대장 2026-07-03)
+  let rows = await db
+    .select()
+    .from(plan1Categories)
+    .where(eq(plan1Categories.userId, userId))
+    .orderBy(plan1Categories.createdAt);
   if (rows.length === 0) {
     await db
       .insert(plan1Categories)
@@ -41,7 +47,11 @@ export async function listCategoriesCore(userId: string): Promise<Category[]> {
         target: [plan1Categories.userId, plan1Categories.name],
         where: isNull(plan1Categories.deletedAt)
       });
-    rows = await db.select().from(plan1Categories).where(eq(plan1Categories.userId, userId));
+    rows = await db
+      .select()
+      .from(plan1Categories)
+      .where(eq(plan1Categories.userId, userId))
+      .orderBy(plan1Categories.createdAt);
   }
   return rows.map(rowToDomain);
 }
